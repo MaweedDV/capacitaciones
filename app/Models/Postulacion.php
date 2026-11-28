@@ -28,6 +28,11 @@ class Postulacion extends Model
 
     protected $casts = ['fecha_resolucion' => 'datetime', 'fecha_registro_resultado' => 'datetime', 'fecha_asistencia_qr' => 'datetime'];
 
+    public function evaluacion()
+    {
+        return $this->hasOne(EvaluacionCapacitacion::class, 'postulacion_id');
+    }
+
     public function responsableResultado()
     {
         return $this->belongsTo(User::class, 'resultado_registrado_por');

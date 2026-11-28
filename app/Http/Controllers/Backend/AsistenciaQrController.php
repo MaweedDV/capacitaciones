@@ -50,8 +50,9 @@ class AsistenciaQrController extends Controller
     private function estaHabilitada(Capacitacion $curso): bool
     {
         return $curso->estado_ejecucion === 'en_ejecucion'
-            && now()->toDateString() >= $curso->fecha_inicio
-            && now()->toDateString() <= $curso->fecha_termino;
+            && ($curso->tipo_fechas === 'individuales'
+                ? in_array(now()->toDateString(), $curso->fechas_individuales ?? [], true)
+                : (now()->toDateString() >= $curso->fecha_inicio && now()->toDateString() <= $curso->fecha_termino));
     }
 
     public function confirmar(Capacitacion $capacitacion, string $token)

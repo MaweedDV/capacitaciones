@@ -132,7 +132,8 @@ class ResultadosCapacitacionesController extends Controller
     {
         $esAdministrador = auth()->user()->role === 'admin';
         if (!$esAdministrador && (int) $postulacion->id_funcionario !== (int) auth()->id()) abort(403);
-        if ((int) $postulacion->confirmacion_postulacion !== 1 || !$postulacion->certificado_pdf ||
+        if (!$esAdministrador && !$postulacion->evaluacion()->exists()) abort(403, 'Debe completar la evaluación antes de descargar su certificado.');
+        if ((int) $postulacion->confirmacion_postulacion !== 1 || $postulacion->resultado_capacitacion !== 'aprobado' || !$postulacion->certificado_pdf ||
             !Storage::disk('local')->exists($postulacion->certificado_pdf)) abort(404);
         return Storage::disk('local')->download($postulacion->certificado_pdf,
             'certificado-capacitacion-'.$postulacion->id.'.pdf');

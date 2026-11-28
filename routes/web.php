@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\Backend\CapacitacionesController;
+use App\Http\Controllers\Backend\HistorialCapacitacionesController;
 use App\Http\Controllers\Backend\AsistenciaQrController;
 use App\Http\Controllers\Backend\EmpresasController;
 use App\Http\Controllers\Backend\ReportesController;
 use App\Http\Controllers\Backend\SeguimientoCapacitacionesController;
 use App\Http\Controllers\Backend\ResultadosCapacitacionesController;
 use App\Http\Controllers\BackendFuncionario\NotificacionesController;
+use App\Http\Controllers\BackendFuncionario\EvaluacionesController;
 use App\Http\Controllers\Backend\FuncionariosController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +28,17 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
     Route::get('/reportes', [ReportesController::class, 'index'])->name('reportes.index');
     Route::get('/reportes/exportar', [ReportesController::class, 'exportar'])->name('reportes.exportar');
+
+    // Consolidado histórico de capacitaciones (Excel, sin crear postulaciones).
+    Route::get('/historial', [HistorialCapacitacionesController::class, 'index'])->name('historial.index');
+    Route::post('/historial/importar', [HistorialCapacitacionesController::class, 'importar'])->name('historial.importar');
+    Route::get('/historial/{curso}/editar', [HistorialCapacitacionesController::class, 'editar'])->name('historial.editar');
+    Route::put('/historial/{curso}', [HistorialCapacitacionesController::class, 'actualizar'])->name('historial.actualizar');
+    Route::post('/historial/{curso}/participantes', [HistorialCapacitacionesController::class, 'agregarParticipante'])->name('historial.participantes.agregar');
+    Route::put('/historial/{curso}/participantes/{participante}', [HistorialCapacitacionesController::class, 'actualizarParticipante'])->name('historial.participantes.actualizar');
+    Route::get('/historial/{curso}', [HistorialCapacitacionesController::class, 'ver'])->name('historial.ver');
+    Route::post('/historial/{curso}/adjuntos', [HistorialCapacitacionesController::class, 'adjuntar'])->name('historial.adjuntar');
+    Route::get('/historial/{curso}/documentos/{tipo}', [HistorialCapacitacionesController::class, 'documento'])->name('historial.documento');
 
     // Users
     Route::get('/users', fn () => redirect()->route('funcionarios.index'))->name('users.index');
@@ -78,6 +91,9 @@ Route::middleware(['auth', 'role:funcionario'])->prefix('funcionario')->group(fu
     Route::get('/notificaciones', [NotificacionesController::class, 'index'])->name('funcionario.notificaciones');
     Route::get('/notificaciones/resumen', [NotificacionesController::class, 'resumen'])->name('funcionario.notificaciones.resumen');
     Route::patch('/notificaciones/{id}/leer', [NotificacionesController::class, 'leer'])->name('funcionario.notificaciones.leer');
+
+    Route::get('/evaluaciones/{postulacion}', [EvaluacionesController::class, 'formulario'])->name('evaluaciones.formulario');
+    Route::post('/evaluaciones/{postulacion}', [EvaluacionesController::class, 'guardar'])->name('evaluaciones.guardar');
 
     // Acceso del escáner QR: mantiene la URL de destino tras iniciar sesión.
     Route::get('/asistencia/{capacitacion}/{token}', [AsistenciaQrController::class, 'confirmar'])->name('asistencia.qr.acceso');

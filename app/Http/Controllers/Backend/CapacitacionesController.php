@@ -19,12 +19,15 @@ class CapacitacionesController extends Controller
 
     private function validar(Request $request): array
     {
-        return $request->validate([
+        $v = $request->validate([
             'nombreCapacitacion' => ['required', 'string', 'max:100'],
             'lugarRealizacion' => ['required', 'string', 'max:100'],
-            'fechaInicio' => ['required', 'date'],
-            'fechaTermino' => ['required', 'date', 'after_or_equal:fechaInicio'],
-            'cantidadDias' => ['required', 'integer', 'min:1'],
+            'tipoFechas' => ['required', Rule::in(['corridos', 'individuales'])],
+            'fechaInicio' => ['required_if:tipoFechas,corridos', 'nullable', 'date'],
+            'fechaTermino' => ['required_if:tipoFechas,corridos', 'nullable', 'date', 'after_or_equal:fechaInicio'],
+            'fechasIndividuales' => ['required_if:tipoFechas,individuales', 'nullable', 'array', 'min:1', 'max:90'],
+            'fechasIndividuales.*' => ['required_if:tipoFechas,individuales', 'date_format:Y-m-d', 'distinct'],
+            'cantidadDias' => ['nullable', 'integer', 'min:1'],
             'cantidadHoras' => ['required', 'integer', 'min:1'],
             'horario' => ['required', Rule::in([1, 2, 3])],
             'empresaCapacitante' => ['required', 'integer', 'exists:empresa,id'],
@@ -36,9 +39,29 @@ class CapacitacionesController extends Controller
             'modalidadRealizacion' => ['required', Rule::in([1, 2])],
             'ciudadRealizacion' => ['required_if:modalidadRealizacion,1', 'nullable', 'integer', Rule::in([1, 2])],
             'observaciones' => ['nullable', 'string', 'max:500'],
-            'fechaInicioPostulacion' => ['required', 'date', 'before_or_equal:fechaFinPostulacion'],
-            'fechaFinPostulacion' => ['required', 'date', 'after_or_equal:fechaInicioPostulacion', 'before_or_equal:fechaInicio'],
+            'fechaInicioPostulacion' => ['required', 'date_format:Y-m-d\TH:i', 'before_or_equal:fechaFinPostulacion'],
+            'fechaFinPostulacion' => ['required', 'date_format:Y-m-d\TH:i', 'after_or_equal:fechaInicioPostulacion'],
         ]);
+
+        if ($v['tipoFechas'] === 'individuales') {
+            $fechas = $v['fechasIndividuales'];
+            sort($fechas, SORT_STRING);
+            $v['fechaInicio'] = $fechas[0];
+            $v['fechaTermino'] = end($fechas);
+            $v['cantidadDias'] = count($fechas);
+            $v['fechasIndividuales'] = $fechas;
+        } else {
+            $v['fechasIndividuales'] = null;
+            $v['cantidadDias'] = \Carbon\Carbon::parse($v['fechaInicio'])->diffInDays(\Carbon\Carbon::parse($v['fechaTermino'])) + 1;
+        }
+        // Como el horario de realización no tiene una hora exacta de inicio,
+        // se permite postular hasta cualquier hora del día de inicio del curso.
+        if (\Carbon\Carbon::parse($v['fechaFinPostulacion'])->toDateString() > $v['fechaInicio']) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'fechaFinPostulacion' => 'La postulación debe cerrar como máximo el día de inicio de la capacitación.',
+            ]);
+        }
+        return $v;
     }
 
     private function datos(Request $request, array $v): array
@@ -48,6 +71,8 @@ class CapacitacionesController extends Controller
             'lugar_realizacion' => $v['lugarRealizacion'],
             'fecha_inicio' => $v['fechaInicio'],
             'fecha_termino' => $v['fechaTermino'],
+            'tipo_fechas' => $v['tipoFechas'],
+            'fechas_individuales' => $v['fechasIndividuales'],
             'cantidad_dias' => $v['cantidadDias'],
             'cantidad_horas' => $v['cantidadHoras'],
             'horario' => $v['horario'],
@@ -57,8 +82,8 @@ class CapacitacionesController extends Controller
             'modalidad' => $v['modalidadRealizacion'],
             'id_ciudad' => (int) $v['modalidadRealizacion'] === 2 ? 0 : $v['ciudadRealizacion'],
             'observaciones' => $v['observaciones'] ?? null,
-            'fecha_inicio_postulacion' => $v['fechaInicioPostulacion'],
-            'fecha_fin_postulacion' => $v['fechaFinPostulacion'],
+            'fecha_inicio_postulacion' => \Carbon\Carbon::parse($v['fechaInicioPostulacion']),
+            'fecha_fin_postulacion' => \Carbon\Carbon::parse($v['fechaFinPostulacion']),
         ];
     }
 

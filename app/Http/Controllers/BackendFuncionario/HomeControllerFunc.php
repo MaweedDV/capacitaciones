@@ -13,8 +13,8 @@ class HomeControllerFunc extends Controller
 {
     private function disponibles()
     {
-        return Capacitacion::whereDate('fecha_inicio_postulacion', '<=', today())
-            ->whereDate('fecha_fin_postulacion', '>=', today())
+        return Capacitacion::where('fecha_inicio_postulacion', '<=', now())
+            ->where('fecha_fin_postulacion', '>=', now())
             ->whereDate('fecha_inicio', '>=', today())
             ->where('estado_ejecucion', 'programada');
     }
@@ -108,7 +108,7 @@ class HomeControllerFunc extends Controller
 
     public function cursosFinalizados()
     {
-        $cursos = Postulacion::with('capacitacion')
+        $cursos = Postulacion::with(['capacitacion', 'evaluacion'])
             ->where('id_funcionario', auth()->id())
             ->where('confirmacion_postulacion', 1)
             ->whereHas('capacitacion', fn ($q) => $q->where('estado_ejecucion', 'finalizada'))

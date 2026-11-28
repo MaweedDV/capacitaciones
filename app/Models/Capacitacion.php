@@ -32,12 +32,12 @@ class Capacitacion extends Model
         'observacion_seguimiento',
         'fecha_actualizacion_estado',
         'estado_actualizado_por',
-        'asistencia_qr_token'
+        'asistencia_qr_token', 'tipo_fechas', 'fechas_individuales'
     ];
 
     protected $table = 'capacitacion';
 
-    protected $casts = ['fecha_actualizacion_estado' => 'datetime'];
+    protected $casts = ['fecha_actualizacion_estado' => 'datetime', 'fecha_inicio_postulacion' => 'datetime', 'fecha_fin_postulacion' => 'datetime', 'fechas_individuales' => 'array'];
 
     public function postulaciones()
     {

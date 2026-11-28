@@ -16,6 +16,7 @@
                     <div class="block-content">
                         @if ($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
                         <div class="row mb-4">
+                            @include('backend.sections.capacitaciones.calendario')
                             <div class="col-6">
                                 <label class="form-label" for="example-ltf-email2">Nombre Capacitación</label>
                                 <input type="text" class="form-control form-control" id="nombreCapacitacion" name="nombreCapacitacion"
@@ -78,7 +79,7 @@
                             </div>
                              <div class="col-6">
                                 <label class="form-label" for="example-ltf-email2">Fecha de Inicio Postulación</label>
-                                <input type="date" class="form-control form-control" id="fechaInicioPostulacion" name="fechaInicioPostulacion"
+                                <input type="datetime-local" class="form-control form-control" id="fechaInicioPostulacion" name="fechaInicioPostulacion"
                                     placeholder="Ingrese fecha de inicio de postulación">
                                 @error('fechaInicioPostulacion')
                                     <span class="invalid-feedback" role="alert">
@@ -88,7 +89,7 @@
                             </div>
                              <div class="col-6">
                                 <label class="form-label" for="example-ltf-email2">Fecha de Fin Postulación</label>
-                                <input type="date" class="form-control form-control" id="fechaFinPostulacion" name="fechaFinPostulacion"
+                                <input type="datetime-local" class="form-control form-control" id="fechaFinPostulacion" name="fechaFinPostulacion"
                                     placeholder="Ingrese fecha de fin de postulación">
                                 @error('fechaFinPostulacion')
                                     <span class="invalid-feedback" role="alert">

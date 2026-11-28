@@ -43,39 +43,14 @@
         <div class="content content-boxed">
           <!-- Meta -->
           <div class="row items-push">
-            <div class="col-md-6">
-              <a class="block block-rounded block-bordered block-link-shadow h-100 mb-0" href="javascript:void(0)">
-                <div class="block-content block-content-full text-center bg-body-light">
-                  <div class="mt-2">
-                  </div>
-                </div>
-                <div class="block-content block-content-full text-center">
-                  <div class="row g-sm">
-                    <div class="col-6">
-                      <div class="item item-circle mx-auto">
-                        <i class="fa fa-fw fa-hourglass-half fa-2x text-dark"></i>
-                      </div>
-                      <p class="text-muted mb-0">
-                        Horas pedagógicas: {{ $curso->cantidad_horas }}
-                      </p>
-                    </div>
-                    <div class="col-6">
-                      <div class="item item-circle mx-auto">
-                        <i class="fa fa-fw fa-users fa-2x text-dark"></i>
-                      </div>
-                      <p class="text-muted mb-0">
-                        Cupos disponibles: {{ $curso->cantidad_cupos }}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            </div>
-            <div class="col-md-6">
+            <div class="col-md-12">
               <div class="block block-rounded block-bordered block-link-shadow h-100 mb-0">
                 <div class="block-content">
                   <table class="table table-borderless table-striped">
                     <tbody>
+                      @if($curso->tipo_fechas === 'individuales' && $curso->fechas_individuales)
+                      <tr><td class="fw-medium text-muted"><i class="fa fa-fw fa-calendar me-1"></i>Días de realización: {{ implode(', ', $curso->fechas_individuales) }}</td></tr>
+                      @endif
                       <tr>
                         <td class="fw-medium text-muted">
                           <i class="fa fa-fw fa-calendar me-1"></i> {{$curso->fecha_inicio}}

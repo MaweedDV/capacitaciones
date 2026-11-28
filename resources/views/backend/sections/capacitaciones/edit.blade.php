@@ -28,6 +28,7 @@
                         <div class="block-content">
                             @if ($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
                         <div class="row mb-4">
+                            @include('backend.sections.capacitaciones.calendario')
                                 <div class="col-6">
                                     <label class="form-label" for="example-ltf-email2">Nombre Capacitación</label>
                                     <input type="text" class="form-control form-control" id="nombreCapacitacion"
@@ -174,13 +175,13 @@
                                 </div>
                                 <div class="col-6">
                                     <label class="form-label" for="fechaInicioPostulacion">Inicio de postulación</label>
-                                    <input type="date" class="form-control" id="fechaInicioPostulacion" name="fechaInicioPostulacion" required
-                                        value="{{ old('fechaInicioPostulacion', $capacitacion->fecha_inicio_postulacion) }}">
+                                    <input type="datetime-local" class="form-control" id="fechaInicioPostulacion" name="fechaInicioPostulacion" required
+                                        value="{{ old('fechaInicioPostulacion', optional($capacitacion->fecha_inicio_postulacion)->format('Y-m-d\TH:i')) }}">
                                 </div>
                                 <div class="col-6">
                                     <label class="form-label" for="fechaFinPostulacion">Fin de postulación</label>
-                                    <input type="date" class="form-control" id="fechaFinPostulacion" name="fechaFinPostulacion" required
-                                        value="{{ old('fechaFinPostulacion', $capacitacion->fecha_fin_postulacion) }}">
+                                    <input type="datetime-local" class="form-control" id="fechaFinPostulacion" name="fechaFinPostulacion" required
+                                        value="{{ old('fechaFinPostulacion', optional($capacitacion->fecha_fin_postulacion)->format('Y-m-d\TH:i')) }}">
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label" for="example-select-floating">Modalidad de

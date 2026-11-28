@@ -60,6 +60,12 @@
                     </a>
                 </li>
                 <li class="nav-main-item">
+                    <a class="nav-main-link{{ request()->routeIs('historial.*') ? ' active' : '' }}" href="{{ route('historial.index') }}">
+                        <i class="nav-main-link-icon fa fa-file-excel"></i>
+                        <span class="nav-main-link-name">Historial e importación Excel</span>
+                    </a>
+                </li>
+                <li class="nav-main-item">
                     <a class="nav-main-link{{ request()->routeIs('resultados.*') ? ' active' : '' }}" href="{{ route('resultados.index') }}">
                         <i class="nav-main-link-icon fa fa-user-check"></i>
                         <span class="nav-main-link-name">Asistencia y resultados</span>
